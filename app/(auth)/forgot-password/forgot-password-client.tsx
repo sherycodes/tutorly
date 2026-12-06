@@ -38,6 +38,7 @@ export function ForgotPasswordClient() {
           <Button
             variant='outline'
             className='w-full'
+            nativeButton={false}
             render={<Link href='/sign-in' />}
           >
             Back to sign in

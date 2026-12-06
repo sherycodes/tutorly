@@ -26,6 +26,7 @@ export default function AuthErrorPage() {
           <Button
             variant='outline'
             className='w-full'
+            nativeButton={false}
             render={<Link href='/sign-up' />}
           >
             Sign up again
