@@ -1,8 +1,36 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { CompanionFilters } from '@/lib/validations';
 import { cache } from 'react';
 import z from 'zod';
+
+export const getCompanions = cache(async ({ q, subject }: CompanionFilters) => {
+  const supabase = await createClient();
+  let query = supabase
+    .from('companions')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(60);
+
+  const search = q.replace(/[,()"\\%_*]/g, ' ').trim();
+  if (search) {
+    query = query.or(`name.ilike.%${search}%,topic.ilike.%${search}%`);
+  }
+
+  if (subject) {
+    query = query.eq('subject', subject);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error('getCompanions failed:', error.message);
+    return [];
+  }
+
+  return data;
+});
 
 export const getCompanion = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null;

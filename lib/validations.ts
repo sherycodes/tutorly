@@ -47,8 +47,14 @@ export const companionSchema = z.object({
   isPublic: z.boolean(),
 });
 
+export const companionFiltersSchema = z.object({
+  q: z.string().trim().max(100).catch(''),
+  subject: z.enum(SUBJECTS).optional().catch(undefined),
+});
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type CompanionInput = z.infer<typeof companionSchema>;
+export type CompanionFilters = z.infer<typeof companionFiltersSchema>;
