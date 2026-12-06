@@ -1,3 +1,4 @@
+import { BookmarkButton } from '@/components/shared/bookmark-button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -8,9 +9,8 @@ import {
 import type { Tables } from '@/lib/database.types';
 import { getOptionLabel } from '@/lib/utils';
 import Link from 'next/link';
-import { BookmarkButton } from '../shared/bookmark-button';
 
-export function CompanionCard({
+export async function CompanionCard({
   companion,
 }: {
   companion: Tables<'companions'> & { isBookmarked: boolean };
@@ -43,7 +43,7 @@ export function CompanionCard({
               {name}
             </Link>
           </h2>
-          <BookmarkButton isBookmarked={isBookmarked} companionId={id} />
+          <BookmarkButton companionId={id} isBookmarked={isBookmarked} />
         </div>
         <p className='text-sm text-muted-foreground line-clamp-2'>{topic}</p>
         <p className='text-sm text-muted-foreground'>

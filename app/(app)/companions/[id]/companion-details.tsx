@@ -1,3 +1,4 @@
+import { DeleteCompanionButton } from '@/components/companions/delete-companion-button';
 import { BookmarkButton } from '@/components/shared/bookmark-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,8 @@ import {
 } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { getOptionLabel } from '@/lib/utils';
+import { Pencil } from 'lucide-react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { getCompanion } from '../queries';
@@ -50,10 +53,29 @@ export async function CompanionDetails({ id }: { id: string }) {
           <h1 className='font-heading text-3xl font-semibold tracking-tight'>
             {companion.name}
           </h1>
-          <BookmarkButton
-            companionId={companion.id}
-            isBookmarked={companion.bookmarks.length > 0}
-          />
+          <div className='flex shrink-0 items-center gap-2'>
+            <BookmarkButton
+              companionId={companion.id}
+              isBookmarked={companion.bookmarks.length > 0}
+            />
+            {isOwner && (
+              <>
+                <Button
+                  variant='outline'
+                  nativeButton={false}
+                  render={<Link href={`/companions/${companion.id}/edit`} />}
+                  size='icon'
+                  aria-label='Edit companion'
+                >
+                  <Pencil />
+                </Button>
+                <DeleteCompanionButton
+                  companionId={companion.id}
+                  companionName={companion.name}
+                />
+              </>
+            )}
+          </div>
         </div>
         <p className='text-muted-foreground'>{companion.topic}</p>
       </div>

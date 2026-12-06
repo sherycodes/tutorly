@@ -1,6 +1,5 @@
 'use client';
 
-import { createCompanion } from '@/app/(app)/companions/actions';
 import {
   DURATION_OPTIONS,
   DURATIONS,
@@ -11,6 +10,7 @@ import {
   VOICE_OPTIONS,
   VOICES,
 } from '@/lib/constants';
+import { CompanionFormProps } from '@/lib/types';
 import { type CompanionInput, companionSchema } from '@/lib/validations';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useTransition } from 'react';
@@ -21,19 +21,24 @@ import { FormSwitch } from '../shared/form-switch';
 import { FormTextarea } from '../shared/form-textarea';
 import { Button } from '../ui/button';
 
-export function CompanionForm() {
+export function CompanionForm({
+  action,
+  defaultValues,
+  submitLabel,
+  submittingLabel,
+}: CompanionFormProps) {
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string>();
   const form = useForm<CompanionInput>({
     resolver: zodResolver(companionSchema),
     defaultValues: {
-      name: '',
-      topic: '',
-      subject: SUBJECTS[0],
-      voice: VOICES[0],
-      style: TEACHING_STYLES[0],
-      durationMinutes: DURATIONS[0],
-      isPublic: false,
+      name: defaultValues?.name || '',
+      topic: defaultValues?.topic || '',
+      subject: defaultValues?.subject || SUBJECTS[0],
+      voice: defaultValues?.voice || VOICES[0],
+      style: defaultValues?.style || TEACHING_STYLES[0],
+      durationMinutes: defaultValues?.durationMinutes || DURATIONS[0],
+      isPublic: defaultValues?.isPublic || false,
     },
     mode: 'onTouched',
   });
@@ -41,7 +46,7 @@ export function CompanionForm() {
   function onSubmit(data: CompanionInput) {
     setServerError(undefined);
     startTransition(async () => {
-      const result = await createCompanion(data);
+      const result = await action(data);
       if (result?.fieldErrors) {
         for (const [key, messages] of Object.entries(result.fieldErrors)) {
           form.setError(key as keyof CompanionInput, { message: messages[0] });
@@ -113,7 +118,7 @@ export function CompanionForm() {
       {serverError && <p className='text-sm text-destructive'>{serverError}</p>}
 
       <Button type='submit' className='w-full' disabled={isPending}>
-        {isPending ? 'Creating companion…' : 'Create companion'}
+        {isPending ? submittingLabel : submitLabel}
       </Button>
     </form>
   );

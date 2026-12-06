@@ -1,6 +1,7 @@
 import { CompanionForm } from '@/components/forms/companion';
 import { Card, CardContent } from '@/components/ui/card';
 import type { Metadata } from 'next';
+import { createCompanion } from '../actions';
 
 export const metadata: Metadata = {
   title: 'New companion · Tutorly',
@@ -14,12 +15,17 @@ export default function NewCompanionPage() {
           Create a companion
         </h1>
         <p className='text-muted-foreground'>
-          Choose a subject and topic, pick how your tutor sounds, and start learning by talking.
+          Choose a subject and topic, pick how your tutor sounds, and start
+          learning by talking.
         </p>
       </div>
       <Card>
         <CardContent>
-          <CompanionForm />
+          <CompanionForm
+            action={createCompanion}
+            submitLabel='Create companion'
+            submittingLabel='Creating companion...'
+          />
         </CardContent>
       </Card>
     </div>

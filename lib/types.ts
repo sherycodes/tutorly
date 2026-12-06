@@ -1,3 +1,5 @@
+import { CompanionInput } from './validations';
+
 export type FieldErrors = Record<string, string[]>;
 
 export type ActionState =
@@ -23,4 +25,11 @@ export interface AuthHeaderProps {
 export interface CheckEmailProps {
   email: string;
   onUseDifferentEmail: () => void;
+}
+
+export interface CompanionFormProps {
+  action: (values: CompanionInput) => Promise<ActionState>;
+  defaultValues?: CompanionInput;
+  submitLabel: string;
+  submittingLabel: string;
 }
