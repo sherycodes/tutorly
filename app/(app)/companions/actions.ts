@@ -63,3 +63,41 @@ export const createCompanion = async (
   revalidatePath('/dashboard');
   redirect(`/companions/${companion.id}`);
 };
+
+export const toggleBookmark = async (
+  companionId: string,
+  bookmarked: boolean,
+): Promise<ActionState> => {
+  if (!z.uuid().safeParse(companionId).success)
+    return { error: 'Companion not found.' };
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Please sign in again.' };
+  }
+
+  const { error } = bookmarked
+    ? await supabase
+        .from('bookmarks')
+        .insert({ companion_id: companionId, user_id: user.id })
+    : await supabase
+        .from('bookmarks')
+        .delete()
+        .eq('companion_id', companionId)
+        .eq('user_id', user.id);
+
+  if (error && error.code !== '23505') {
+    console.error('setBookmark failed:', error.message);
+    return { error: 'Could not update your bookmark. Please try again.' };
+  }
+
+  revalidatePath('/companions');
+  revalidatePath(`/companions/${companionId}`);
+  revalidatePath('/dashboard');
+  return {};
+};

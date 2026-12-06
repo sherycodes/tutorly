@@ -1,17 +1,18 @@
-import { notFound } from 'next/navigation';
-import { getCompanion } from '../queries';
-import { createClient } from '@/lib/supabase/server';
-import { getOptionLabel } from '@/lib/utils';
+import { BookmarkButton } from '@/components/shared/bookmark-button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   DURATION_OPTIONS,
   SUBJECT_OPTIONS,
   TEACHING_STYLE_OPTIONS,
   VOICE_OPTIONS,
 } from '@/lib/constants';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { createClient } from '@/lib/supabase/server';
+import { getOptionLabel } from '@/lib/utils';
+import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import { getCompanion } from '../queries';
 
 export async function CompanionDetails({ id }: { id: string }) {
   await connection();
@@ -45,9 +46,15 @@ export async function CompanionDetails({ id }: { id: string }) {
             </Badge>
           )}
         </div>
-        <h1 className='font-heading text-3xl font-semibold tracking-tight'>
-          {companion.name}
-        </h1>
+        <div className='flex items-start justify-between gap-4'>
+          <h1 className='font-heading text-3xl font-semibold tracking-tight'>
+            {companion.name}
+          </h1>
+          <BookmarkButton
+            companionId={companion.id}
+            isBookmarked={companion.bookmarks.length > 0}
+          />
+        </div>
         <p className='text-muted-foreground'>{companion.topic}</p>
       </div>
 

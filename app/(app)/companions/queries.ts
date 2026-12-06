@@ -9,7 +9,7 @@ export const getCompanions = cache(async ({ q, subject }: CompanionFilters) => {
   const supabase = await createClient();
   let query = supabase
     .from('companions')
-    .select('*')
+    .select('*, bookmarks(user_id)')
     .order('created_at', { ascending: false })
     .limit(60);
 
@@ -38,7 +38,7 @@ export const getCompanion = cache(async (id: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('companions')
-    .select('*')
+    .select('*, bookmarks(user_id)')
     .eq('id', id)
     .maybeSingle();
 

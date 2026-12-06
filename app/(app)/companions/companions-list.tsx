@@ -43,7 +43,12 @@ export async function CompanionsList({
     <ul className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
       {companions.map((companion) => (
         <li key={companion.id}>
-          <CompanionCard companion={companion} />
+          <CompanionCard
+            companion={{
+              ...companion,
+              isBookmarked: companion.bookmarks.length > 0,
+            }}
+          />
         </li>
       ))}
     </ul>

@@ -1,5 +1,4 @@
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   SUBJECT_OPTIONS,
@@ -8,13 +7,13 @@ import {
 } from '@/lib/constants';
 import type { Tables } from '@/lib/database.types';
 import { getOptionLabel } from '@/lib/utils';
-import { Bookmark } from 'lucide-react';
 import Link from 'next/link';
+import { BookmarkButton } from '../shared/bookmark-button';
 
 export function CompanionCard({
   companion,
 }: {
-  companion: Tables<'companions'>;
+  companion: Tables<'companions'> & { isBookmarked: boolean };
 }) {
   const {
     id,
@@ -25,6 +24,7 @@ export function CompanionCard({
     duration_minutes,
     style,
     is_public,
+    isBookmarked,
   } = companion;
 
   return (
@@ -43,14 +43,7 @@ export function CompanionCard({
               {name}
             </Link>
           </h2>
-          <Button
-            size='icon'
-            variant='ghost'
-            aria-label='Bookmark'
-            className='relative z-10'
-          >
-            <Bookmark className='size-5' />
-          </Button>
+          <BookmarkButton isBookmarked={isBookmarked} companionId={id} />
         </div>
         <p className='text-sm text-muted-foreground line-clamp-2'>{topic}</p>
         <p className='text-sm text-muted-foreground'>
