@@ -14,3 +14,18 @@ export const getSafeRedirect = (
   }
   return next;
 };
+
+export function getOptionLabel<T extends string | number>(
+  options: readonly { value: T; label: string }[],
+  value: T,
+) {
+  return (
+    options.find((option) => option.value === value)?.label ?? String(value)
+  );
+}
+
+export function getActiveHref(pathname: string, hrefs: readonly string[]) {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+}

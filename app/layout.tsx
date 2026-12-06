@@ -32,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang='en'
       className={`${fontSans.variable} ${fontHeading.variable} ${fontMono.variable} h-full antialiased`}
     >
-      <body className='min-h-full flex flex-col'>{children}</body>
+      <body suppressHydrationWarning className='min-h-full flex flex-col'>
+        {children}
+      </body>
     </html>
   );
 }

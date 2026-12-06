@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECTS } from './constants';
 import {
+  companionFiltersSchema,
   companionSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -222,5 +223,42 @@ describe('companionSchema', () => {
     const withoutIsPublic: Partial<typeof valid> = { ...valid };
     delete withoutIsPublic.isPublic;
     expect(fieldWithError(withoutIsPublic)).toEqual(['isPublic']);
+  });
+});
+
+describe('companionFiltersSchema', () => {
+  it('reads a search and a subject from the URL', () => {
+    expect(
+      companionFiltersSchema.parse({ q: 'neurons', subject: 'science' }),
+    ).toEqual({ q: 'neurons', subject: 'science' });
+  });
+
+  it('uses an empty search and no subject when the URL has none', () => {
+    expect(companionFiltersSchema.parse({})).toEqual({
+      q: '',
+      subject: undefined,
+    });
+  });
+
+  it('trims spaces around the search', () => {
+    expect(companionFiltersSchema.parse({ q: '  neurons  ' }).q).toBe(
+      'neurons',
+    );
+  });
+
+  it('ignores a subject that is not in the list', () => {
+    expect(
+      companionFiltersSchema.parse({ subject: 'astrology' }).subject,
+    ).toBeUndefined();
+  });
+
+  it('ignores a search longer than 100 characters', () => {
+    expect(companionFiltersSchema.parse({ q: 'a'.repeat(101) }).q).toBe('');
+  });
+
+  it('ignores repeated params that arrive as arrays', () => {
+    expect(
+      companionFiltersSchema.parse({ q: ['a', 'b'], subject: ['maths'] }),
+    ).toEqual({ q: '', subject: undefined });
   });
 });
