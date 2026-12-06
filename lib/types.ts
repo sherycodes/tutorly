@@ -1,4 +1,4 @@
-import { CompanionInput } from './validations';
+import { CompanionFilters, CompanionInput } from './validations';
 
 export type FieldErrors = Record<string, string[]>;
 
@@ -10,6 +10,8 @@ export type ActionState =
       fieldErrors?: FieldErrors;
     }
   | undefined;
+
+export type CompanionScope = 'all' | 'mine' | 'bookmarked';
 
 export interface LogoProps {
   showText?: boolean;
@@ -32,4 +34,18 @@ export interface CompanionFormProps {
   defaultValues?: CompanionInput;
   submitLabel: string;
   submittingLabel: string;
+}
+
+export interface CompanionsViewProps {
+  title: string;
+  description: string;
+  scope: CompanionScope;
+  basePath: string;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export interface CompanionsListProps {
+  filters: CompanionFilters;
+  scope: CompanionScope;
+  basePath: string;
 }

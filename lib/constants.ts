@@ -1,7 +1,17 @@
+import {
+  AudioLines,
+  Bookmark,
+  LayoutDashboard,
+  Library,
+  Sparkles,
+} from 'lucide-react';
+
 export const NAV_LINKS = [
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/companions', label: 'Companions' },
-  { href: '/sessions', label: 'Sessions' },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/companions', label: 'Library', icon: Library },
+  { href: '/companions/mine', label: 'My companions', icon: Sparkles },
+  { href: '/companions/bookmarked', label: 'Bookmarks', icon: Bookmark },
+  { href: '/sessions', label: 'Sessions', icon: AudioLines },
 ];
 
 export const SUBJECTS = [
