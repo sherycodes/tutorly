@@ -13,20 +13,18 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { NAV_LINKS } from '@/lib/constants';
+import { getActiveHref } from '@/lib/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from './logo';
 
-function getActiveHref(pathname: string) {
-  return NAV_LINKS.map((link) => link.href)
-    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
-    .sort((a, b) => b.length - a.length)[0];
-}
-
 export function AppSidebar({ footer }: { footer: React.ReactNode }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
-  const activeHref = getActiveHref(pathname);
+  const activeHref = getActiveHref(
+    pathname,
+    NAV_LINKS.map((link) => link.href),
+  );
 
   return (
     <Sidebar>

@@ -23,3 +23,9 @@ export function getOptionLabel<T extends string | number>(
     options.find((option) => option.value === value)?.label ?? String(value)
   );
 }
+
+export function getActiveHref(pathname: string, hrefs: readonly string[]) {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+}
