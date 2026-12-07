@@ -13,7 +13,7 @@ create table public.sessions (
     status public.session_status not null default 'in_progress',
     transcript jsonb,
     summary text,
-    duration_seconds int default 0 check
+    duration_seconds int not null default 0 check
     (duration_seconds >= 0),
     started_at timestamptz not null default now(),
     ended_at timestamptz 
