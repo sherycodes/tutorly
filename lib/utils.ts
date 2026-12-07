@@ -1,3 +1,5 @@
+import { STALE_AFTER_MS } from './constants';
+
 export { cn } from 'cn';
 
 export const getSafeRedirect = (
@@ -34,4 +36,25 @@ export function getMonthStart(now = new Date()) {
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
   ).toISOString();
+}
+
+export function formatDuration(totalSeconds: number) {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+
+  if (minutes === 0) {
+    return `${rest}s`;
+  }
+
+  return rest === 0 ? `${minutes}m` : `${minutes}m ${rest}s`;
+}
+
+export const dateFormatter = new Intl.DateTimeFormat('en', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+export function isSessionStale(startedAt: string, now = Date.now()) {
+  return now - new Date(startedAt).getTime() > STALE_AFTER_MS;
 }
