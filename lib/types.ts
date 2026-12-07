@@ -18,10 +18,10 @@ export type Companion = Tables<'companions'>;
 
 export type CallStatus = 'idle' | 'connecting' | 'active' | 'ended';
 
-export interface TranscriptLine {
+export type TranscriptLine = {
   role: 'user' | 'assistant';
   text: string;
-}
+};
 
 export interface VapiMessage {
   type?: string;

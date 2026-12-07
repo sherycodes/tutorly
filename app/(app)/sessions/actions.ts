@@ -61,6 +61,10 @@ export const startSession = async (
         remainingSeconds,
       ),
       metadata: { sessionId: session.id },
+      server: { url: process.env.VAPI_WEBHOOK_URL },
+      serverMessages: [
+        'end-of-call-report',
+      ] as unknown as CreateAssistantDTO['serverMessages'],
     },
   };
 };
