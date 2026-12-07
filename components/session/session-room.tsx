@@ -14,6 +14,7 @@ import { Mic, MicOff, PhoneOff } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { TranscriptLines } from './transcript-lines';
 
 export function SessionRoom({
   companionId,
@@ -179,19 +180,7 @@ export function SessionRoom({
       </div>
       {lines.length > 0 && (
         <div className='max-h-80 space-y-3 overflow-y-auto rounded-xl border p-4'>
-          {lines.map((line, index) => (
-            <p
-              key={index}
-              className={cn(
-                'max-w-[85%] rounded-lg px-3 py-2 text-sm',
-                line.role === 'user'
-                  ? 'ml-auto bg-primary text-primary-foreground'
-                  : 'bg-muted',
-              )}
-            >
-              {line.text}
-            </p>
-          ))}
+          <TranscriptLines lines={lines} />
           <div ref={transcriptEndRef} />
         </div>
       )}
