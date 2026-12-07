@@ -6,6 +6,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+export const STALE_AFTER_MS = 60 * 60 * 1000;
+
 export const NAV_LINKS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/companions', label: 'Library', icon: Library },

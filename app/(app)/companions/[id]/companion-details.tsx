@@ -11,7 +11,7 @@ import {
 } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { getOptionLabel } from '@/lib/utils';
-import { Pencil } from 'lucide-react';
+import { Mic, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -95,7 +95,13 @@ export async function CompanionDetails({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <Button disabled>Start session</Button>
+      <Button
+        nativeButton={false}
+        render={<Link href={`/companions/${companion.id}/session`} />}
+      >
+        <Mic />
+        Start session
+      </Button>
     </div>
   );
 }

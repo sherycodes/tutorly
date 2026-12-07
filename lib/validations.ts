@@ -52,6 +52,15 @@ export const companionFiltersSchema = z.object({
   subject: z.enum(SUBJECTS).optional().catch(undefined),
 });
 
+export const transcriptSchema = z
+  .array(
+    z.object({
+      role: z.enum(['user', 'assistant']),
+      text: z.string(),
+    }),
+  )
+  .catch([]);
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DURATION_OPTIONS, NAV_LINKS, SUBJECT_OPTIONS } from './constants';
-import { getActiveHref, getOptionLabel, getSafeRedirect } from './utils';
+import {
+  formatDuration,
+  getActiveHref,
+  getOptionLabel,
+  getSafeRedirect,
+  isSessionStale,
+} from './utils';
 
 describe('getSafeRedirect', () => {
   it('returns a path on this site', () => {
@@ -77,5 +83,38 @@ describe('getActiveHref', () => {
 
   it('returns undefined for a page outside the nav', () => {
     expect(getActiveHref('/settings', hrefs)).toBeUndefined();
+  });
+});
+
+describe('formatDuration', () => {
+  it('shows only seconds under a minute', () => {
+    expect(formatDuration(0)).toBe('0s');
+    expect(formatDuration(45)).toBe('45s');
+  });
+
+  it('shows minutes and seconds', () => {
+    expect(formatDuration(252)).toBe('4m 12s');
+  });
+
+  it('drops the seconds on a whole minute', () => {
+    expect(formatDuration(300)).toBe('5m');
+  });
+
+  it('rounds and never goes below zero', () => {
+    expect(formatDuration(59.6)).toBe('1m');
+    expect(formatDuration(-5)).toBe('0s');
+  });
+});
+
+describe('isSessionStale', () => {
+  const startedAt = '2026-12-07T10:00:00.000Z';
+  const start = new Date(startedAt).getTime();
+
+  it('is fresh within an hour of the start', () => {
+    expect(isSessionStale(startedAt, start + 59 * 60 * 1000)).toBe(false);
+  });
+
+  it('is stale after an hour', () => {
+    expect(isSessionStale(startedAt, start + 61 * 60 * 1000)).toBe(true);
   });
 });
