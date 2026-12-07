@@ -1,3 +1,4 @@
+import { Tables } from './database.types';
 import { CompanionFilters, CompanionInput } from './validations';
 
 export type FieldErrors = Record<string, string[]>;
@@ -12,6 +13,22 @@ export type ActionState =
   | undefined;
 
 export type CompanionScope = 'all' | 'mine' | 'bookmarked';
+
+export type Companion = Tables<'companions'>;
+
+export type CallStatus = 'idle' | 'connecting' | 'active' | 'ended';
+
+export interface TranscriptLine {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface VapiMessage {
+  type?: string;
+  transcriptType?: string;
+  role?: TranscriptLine['role'];
+  transcript?: string;
+}
 
 export interface LogoProps {
   showText?: boolean;
@@ -48,4 +65,12 @@ export interface CompanionsListProps {
   filters: CompanionFilters;
   scope: CompanionScope;
   basePath: string;
+}
+
+export interface SessionRoomProps {
+  companionId: string;
+  companionName: string;
+  subject: Tables<'companions'>['subject'];
+  topic: string;
+  remainingMinutes: number;
 }
