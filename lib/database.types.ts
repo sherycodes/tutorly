@@ -49,6 +49,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"companion_documents": {
+                  Row: {
+                    "companion_id": string,"created_at": string,"id": string,"name": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "companion_id": string,"created_at"?: string,"id"?: string,"name": string,"user_id"?: string
+                  }
+                  Update: {
+                    "companion_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "companion_documents_companion_id_fkey"
+      columns: ["companion_id"]
+isOneToOne: false
+      referencedRelation: "companions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "companion_documents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"companions": {
                   Row: {
                     "created_at": string,"duration_minutes": number,"id": string,"is_public": boolean,"name": string,"style": Database["public"]['Enums']["teaching_style"],"subject": Database["public"]['Enums']["companion_subject"],"topic": string,"updated_at": string,"user_id": string,"voice": Database["public"]['Enums']["companion_voice"]
@@ -69,6 +95,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_chunks": {
+                  Row: {
+                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding": string | null,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding"?: string | null,"id"?: string
+                  }
+                  Update: {
+                    "chunk_index"?: number,"companion_id"?: string,"content"?: string,"document_id"?: string,"embedding"?: string | null,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_chunks_companion_id_fkey"
+      columns: ["companion_id"]
+isOneToOne: false
+      referencedRelation: "companions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_chunks_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "companion_documents"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_url": string | null,"created_at": string,"full_name": string | null,"id": string
@@ -85,14 +137,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "companion_id": string,"companion_name": string,"duration_seconds": number | null,"ended_at": string | null,"id": string,"started_at": string,"status": Database["public"]['Enums']["session_status"],"summary": string | null,"transcript": Json | null,"user_id": string,"vapi_call_id": string | null
+                    "companion_id": string,"companion_name": string,"duration_seconds": number,"ended_at": string | null,"id": string,"started_at": string,"status": Database["public"]['Enums']["session_status"],"summary": string | null,"transcript": Json | null,"user_id": string,"vapi_call_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "companion_id": string,"companion_name": string,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
+                    "companion_id": string,"companion_name": string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
                   }
                   Update: {
-                    "companion_id"?: string,"companion_name"?: string,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
+                    "companion_id"?: string,"companion_name"?: string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -115,7 +167,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "add_companion_document":
+{ Args: { "p_chunks": Json,"p_companion_id": string,"p_name": string }; Returns: string
+                           },
+"match_companion_chunks":
+{ Args: { "match_count"?: number,"p_companion_id": string,"query_embedding": string }; Returns: {
+              "chunk_index": number,"content": string,"document_id": string,"id": string,"similarity": number
+            }[]
+                           }
           }
           Enums: {
             "companion_subject": "maths"|"science"|"language"|"history"|"coding"|"economics","companion_voice": "male"|"female","session_status": "in_progress"|"ended"|"failed","teaching_style": "formal"|"casual"
