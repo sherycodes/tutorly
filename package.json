@@ -15,7 +15,10 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@google/genai": "^3.8.0",
     "@hookform/resolvers": "^7.0.10",
+    "@langchain/core": "^1.5.2",
+    "@langchain/textsplitters": "^1.0.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@vapi-ai/web": "^3.1.1",

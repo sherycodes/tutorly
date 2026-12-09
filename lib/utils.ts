@@ -58,3 +58,8 @@ export const dateFormatter = new Intl.DateTimeFormat('en', {
 export function isSessionStale(startedAt: string, now = Date.now()) {
   return now - new Date(startedAt).getTime() > STALE_AFTER_MS;
 }
+
+export function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}

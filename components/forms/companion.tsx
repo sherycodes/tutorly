@@ -112,7 +112,7 @@ export function CompanionForm({
         control={form.control}
         name='isPublic'
         label='Make it public'
-        description='Other users can find and use it in the library. Your notes always stay private.'
+        description='Other users can find and use it in the library. Its notes are used in their sessions too.'
       />
 
       {serverError && <p className='text-sm text-destructive'>{serverError}</p>}

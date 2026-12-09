@@ -1,5 +1,7 @@
-import { DeleteCompanionButton } from '@/components/companions/delete-companion-button';
+import { KnowledgeSection } from '@/components/companions/knowledge-section';
 import { BookmarkButton } from '@/components/shared/bookmark-button';
+import { ConfirmDeleteButton } from '@/components/shared/confirm-delete-button';
+import { KnowledgeSectionSkeleton } from '@/components/skeletons/knowledge-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,6 +17,8 @@ import { Mic, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { deleteCompanion } from '../actions';
 import { getCompanion } from '../queries';
 
 export async function CompanionDetails({ id }: { id: string }) {
@@ -69,9 +73,11 @@ export async function CompanionDetails({ id }: { id: string }) {
                 >
                   <Pencil />
                 </Button>
-                <DeleteCompanionButton
-                  companionId={companion.id}
-                  companionName={companion.name}
+                <ConfirmDeleteButton
+                  action={deleteCompanion.bind(null, companion.id)}
+                  title={`Delete ${companion.name}?`}
+                  description="This companion, its notes and everyone's bookmarks of it will be removed. This can't be undone."
+                  label='Delete companion'
                 />
               </>
             )}
@@ -102,6 +108,12 @@ export async function CompanionDetails({ id }: { id: string }) {
         <Mic />
         Start session
       </Button>
+
+      {isOwner && (
+        <Suspense fallback={<KnowledgeSectionSkeleton />}>
+          <KnowledgeSection companionId={companion.id} />
+        </Suspense>
+      )}
     </div>
   );
 }

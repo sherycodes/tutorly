@@ -74,3 +74,25 @@ export const getCompanion = cache(async (id: string) => {
 
   return data;
 });
+
+export const getDocuments = cache(async (companionId: string) => {
+  if (!z.uuid().safeParse(companionId).success) {
+    return [];
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('companion_documents')
+    .select('id, name, created_at, document_chunks(count)')
+    .eq('companion_id', companionId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to load documents: ${error.message}`);
+  }
+
+  return data.map(({ document_chunks, ...document }) => ({
+    ...document,
+    sectionCount: document_chunks[0]?.count ?? 0,
+  }));
+});
