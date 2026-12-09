@@ -9,6 +9,7 @@ import {
   companionSchema,
   documentSchema,
   type CompanionInput,
+  type DocumentInput,
 } from '@/lib/validations';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -195,7 +196,7 @@ export const deleteCompanion = async (
 
 export const addDocument = async (
   companionId: string,
-  values: { name: string; text: string },
+  values: DocumentInput,
 ) => {
   const parsed = documentSchema.safeParse(values);
   if (!parsed.success) {

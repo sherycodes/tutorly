@@ -70,6 +70,7 @@ export const documentSchema = z.object({
     .max(50_000, 'Notes can be up to 50,000 characters'),
 });
 
+export type DocumentInput = z.infer<typeof documentSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

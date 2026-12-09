@@ -74,3 +74,27 @@ export interface SessionRoomProps {
   topic: string;
   remainingMinutes: number;
 }
+
+export interface DocumentRow {
+  id: string;
+  name: string;
+  created_at: string;
+  sectionCount: number;
+}
+
+export interface ConfirmDeleteButtonProps {
+  action: () => Promise<ActionState>;
+  title: string;
+  description: string;
+  label: string;
+  variant?: 'destructive' | 'ghost';
+}
+
+export interface FileDropzoneProps {
+  accept: string;
+  hint: string;
+  file?: File;
+  disabled?: boolean;
+  onFileSelect: (file: File) => void;
+  onClear: () => void;
+}

@@ -1,0 +1,59 @@
+import { deleteDocument } from '@/app/(app)/companions/actions';
+import { ConfirmDeleteButton } from '@/components/shared/confirm-delete-button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import type { DocumentRow } from '@/lib/types';
+import { dateFormatter } from '@/lib/utils';
+import { FileText } from 'lucide-react';
+
+export function DocumentsTable({ documents }: { documents: DocumentRow[] }) {
+  return (
+    <div className='rounded-xl border'>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead className='w-28 text-right'>Sections</TableHead>
+            <TableHead className='hidden w-48 sm:table-cell'>Added</TableHead>
+            <TableHead className='w-12'>
+              <span className='sr-only'>Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {documents.map((document) => (
+            <TableRow key={document.id}>
+              <TableCell className='max-w-0'>
+                <div className='flex items-center gap-2'>
+                  <FileText className='size-4 shrink-0 text-muted-foreground' />
+                  <span className='truncate font-medium'>{document.name}</span>
+                </div>
+              </TableCell>
+              <TableCell className='text-right tabular-nums'>
+                {document.sectionCount}
+              </TableCell>
+              <TableCell className='hidden text-muted-foreground sm:table-cell'>
+                {dateFormatter.format(new Date(document.created_at))}
+              </TableCell>
+              <TableCell>
+                <ConfirmDeleteButton
+                  action={deleteDocument.bind(null, document.id)}
+                  title={`Delete ${document.name}?`}
+                  description="Your tutor won't use these notes in sessions anymore. This can't be undone."
+                  label={`Delete ${document.name}`}
+                  variant='ghost'
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
