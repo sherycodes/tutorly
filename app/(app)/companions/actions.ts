@@ -1,9 +1,15 @@
 'use server';
 
 import { PLAN_LIMITS } from '@/lib/constants';
+import { chunkText } from '@/lib/rag/chunk';
+import { embedDocuments } from '@/lib/rag/embed';
 import { createClient } from '@/lib/supabase/server';
 import type { ActionState } from '@/lib/types';
-import { companionSchema, type CompanionInput } from '@/lib/validations';
+import {
+  companionSchema,
+  documentSchema,
+  type CompanionInput,
+} from '@/lib/validations';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import z from 'zod';
@@ -185,4 +191,88 @@ export const deleteCompanion = async (
   revalidatePath('/companions');
   revalidatePath('/dashboard');
   redirect('/companions');
+};
+
+export const addDocument = async (
+  companionId: string,
+  values: { name: string; text: string },
+) => {
+  const parsed = documentSchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+
+  if (!userId) {
+    return { error: 'Please sign in again.' };
+  }
+
+  const { data: companion } = await supabase
+    .from('companions')
+    .select('id')
+    .eq('id', companionId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (!companion) {
+    return { error: 'You can only add notes to your own companions.' };
+  }
+
+  const chunks = await chunkText(parsed.data.text);
+
+  let embeddings: number[][];
+  try {
+    embeddings = await embedDocuments(chunks);
+  } catch (embedError) {
+    console.error('Embedding failed:', embedError);
+    return { error: 'Could not process your notes. Please try again.' };
+  }
+
+  const { error } = await supabase.rpc('add_companion_document', {
+    p_companion_id: companionId,
+    p_name: parsed.data.name,
+    p_chunks: chunks.map((content, index) => ({
+      content,
+      embedding: embeddings[index],
+    })),
+  });
+
+  if (error) {
+    console.error('add_companion_document failed:', error.message);
+    return { error: 'Could not save your notes. Please try again.' };
+  }
+
+  revalidatePath(`/companions/${companionId}`);
+  return { success: true, chunkCount: chunks.length };
+};
+
+export const deleteDocument = async (
+  documentId: string,
+): Promise<ActionState> => {
+  if (!z.uuid().safeParse(documentId).success) {
+    return { error: 'Document not found.' };
+  }
+
+  const supabase = await createClient();
+
+  const { error, data: document } = await supabase
+    .from('companion_documents')
+    .delete()
+    .eq('id', documentId)
+    .select('companion_id')
+    .maybeSingle();
+
+  if (error) {
+    console.error('deleteDocument failed', error);
+    return { error: 'Could not delete the document. Please try again.' };
+  }
+
+  if (!document) {
+    return { error: 'Document not found.' };
+  }
+
+  revalidatePath(`/companions/${document.companion_id}`);
+  return { message: 'Notes deleted.' };
 };
