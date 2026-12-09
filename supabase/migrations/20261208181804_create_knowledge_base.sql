@@ -14,7 +14,7 @@ create table public.document_chunks (
     companion_id uuid not null references public.companions (id) on delete cascade,
     content text not null,
     chunk_index int not null check (chunk_index >= 0),
-    embedding vector(1536),
+    embedding vector(1536) not null,
 
     unique (document_id, chunk_index)
 );
@@ -134,13 +134,13 @@ begin
   returning id into v_document_id;
 
   insert into public.document_chunks
-  (document_id, companion_id, content, chunk_index, embedding)
+  (companion_id, document_id, content, chunk_index, embedding)
   select
     p_companion_id,
     v_document_id,
-    (chunk.ordinality - 1)::int,
     chunk.value ->> 'content',
-    (chunk.value -> 'embedding')::text::vector(1536)
+    (chunk.ordinality - 1)::int,
+    (chunk.value -> 'embedding')::text::extensions.vector(1536)
   from jsonb_array_elements(p_chunks) with ordinality as chunk;
 
   return v_document_id;

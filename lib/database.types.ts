@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"document_chunks": {
                   Row: {
-                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding": string | null,"id": string
+                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding": string,"id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding"?: string | null,"id"?: string
+                    "chunk_index": number,"companion_id": string,"content": string,"document_id": string,"embedding": string,"id"?: string
                   }
                   Update: {
-                    "chunk_index"?: number,"companion_id"?: string,"content"?: string,"document_id"?: string,"embedding"?: string | null,"id"?: string
+                    "chunk_index"?: number,"companion_id"?: string,"content"?: string,"document_id"?: string,"embedding"?: string,"id"?: string
                   }
                   Relationships: [
                     {
