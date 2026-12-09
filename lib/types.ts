@@ -98,3 +98,16 @@ export interface FileDropzoneProps {
   onFileSelect: (file: File) => void;
   onClear: () => void;
 }
+
+export interface ToolCall {
+  id: string;
+  function?: {
+    name?: string;
+    arguments?: string | Record<string, unknown>;
+  };
+}
+
+export interface ToolResult {
+  toolCallId: string;
+  result: string;
+}
