@@ -1,3 +1,4 @@
+import { RECENT_SESSIONS_LIMIT } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { getMonthStart } from '@/lib/utils';
 import { cache } from 'react';
@@ -36,6 +37,24 @@ export const getSessions = cache(async () => {
 
   if (error) {
     throw new Error(`Failed to load sessions: ${error.message}`);
+  }
+
+  return data;
+});
+
+export const getRecentSessions = cache(async () => {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('sessions')
+    .select(
+      'id, companion_name, status, duration_seconds, started_at, summary, companions(id, subject)',
+    )
+    .order('started_at', { ascending: false })
+    .limit(RECENT_SESSIONS_LIMIT);
+
+  if (error) {
+    throw new Error(`Failed to load recent sessions: ${error.message}`);
   }
 
   return data;
