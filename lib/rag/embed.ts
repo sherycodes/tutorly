@@ -1,6 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+import { ai } from '../google-ai';
 
 const DIMENSIONS = 1536;
 const BATCH_SIZE = 100;

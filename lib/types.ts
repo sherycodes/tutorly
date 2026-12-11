@@ -1,4 +1,4 @@
-import { Tables } from './database.types';
+import { Enums, Tables } from './database.types';
 import { CompanionFilters, CompanionInput } from './validations';
 
 export type FieldErrors = Record<string, string[]>;
@@ -110,4 +110,18 @@ export interface ToolCall {
 export interface ToolResult {
   toolCallId: string;
   result: string;
+}
+
+export interface SummarizeSessionProps {
+  companionName: string;
+  subject: string;
+  lines: TranscriptLine[];
+}
+
+export interface Session {
+  endedAt: string | null;
+  durationSeconds: number;
+  status: Enums<'session_status'>;
+  summary: string | null;
+  transcript: TranscriptLine[];
 }

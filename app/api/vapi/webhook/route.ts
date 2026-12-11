@@ -1,7 +1,12 @@
+export const maxDuration = 30;
+
+import { summarizeSession } from '@/lib/ai/summarize';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { TranscriptLine } from '@/lib/types';
+import { shouldSummarize } from '@/lib/utils';
 import { getVapiCall } from '@/lib/vapi/server';
 import type { BotMessage, UserMessage } from '@vapi-ai/web/dist/api';
+import { after } from 'next/server';
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -14,7 +19,7 @@ export async function POST(request: Request) {
   const call = await getVapiCall(message.call.id);
 
   const metadata = call?.assistant?.metadata as { sessionId?: string };
-  const sessionId = metadata.sessionId;
+  const sessionId = metadata?.sessionId;
   if (!call || call.status !== 'ended' || !sessionId) {
     return Response.json({ ok: true });
   }
@@ -41,7 +46,7 @@ export async function POST(request: Request) {
 
   const supabase = createAdminClient();
 
-  const { error } = await supabase
+  const { data: session, error } = await supabase
     .from('sessions')
     .update({
       ended_at: endedAt.toISOString(),
@@ -51,11 +56,35 @@ export async function POST(request: Request) {
       status: durationSeconds > 0 ? 'ended' : 'failed',
     })
     .eq('id', sessionId)
-    .eq('status', 'in_progress');
+    .eq('status', 'in_progress')
+    .select('companion_name, companions(subject)')
+    .maybeSingle();
 
   if (error) {
     console.error('Vapi webhook update failed:', error.message);
     return Response.json({ error: 'Update failed' }, { status: 500 });
+  }
+  if (session && shouldSummarize({ durationSeconds, transcript })) {
+    after(async () => {
+      const result = await summarizeSession({
+        companionName: session.companion_name,
+        lines: transcript,
+        subject: session.companions?.subject ?? 'general',
+      });
+
+      if (!result) return;
+
+      const { error: summaryError } = await supabase
+        .from('sessions')
+        .update({
+          summary: result.summary,
+          key_points: result.keyPoints,
+        })
+        .eq('id', sessionId);
+
+      if (summaryError)
+        console.error('Saving session summary failed:', summaryError.message);
+    });
   }
 
   return Response.json({ ok: true });

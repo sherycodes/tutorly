@@ -1,0 +1,1 @@
+alter table public.sessions alter column companion_id drop not null;

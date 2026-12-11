@@ -1,0 +1,1 @@
+alter table public.sessions add column key_points text[]; 

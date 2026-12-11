@@ -70,6 +70,11 @@ export const documentSchema = z.object({
     .max(50_000, 'Notes can be up to 50,000 characters'),
 });
 
+export const sessionSummarySchema = z.object({
+  summary: z.string().trim().min(1).max(600),
+  keyPoints: z.array(z.string().trim().min(1).max(200)).min(1).max(5),
+});
+
 export type DocumentInput = z.infer<typeof documentSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
@@ -77,3 +82,4 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type CompanionInput = z.infer<typeof companionSchema>;
 export type CompanionFilters = z.infer<typeof companionFiltersSchema>;
+export type SessionSummary = z.infer<typeof sessionSummarySchema>;
