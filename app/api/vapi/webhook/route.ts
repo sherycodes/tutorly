@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       const result = await summarizeSession({
         companionName: session.companion_name,
         lines: transcript,
-        subject: session.companions.subject,
+        subject: session.companions?.subject ?? 'general',
       });
 
       if (!result) return;
