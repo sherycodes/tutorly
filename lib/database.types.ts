@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "companion_id": string,"companion_name": string,"duration_seconds": number,"ended_at": string | null,"id": string,"started_at": string,"status": Database["public"]['Enums']["session_status"],"summary": string | null,"transcript": Json | null,"user_id": string,"vapi_call_id": string | null
+                    "companion_id": string,"companion_name": string,"duration_seconds": number,"ended_at": string | null,"id": string,"key_points": (string)[] | null,"started_at": string,"status": Database["public"]['Enums']["session_status"],"summary": string | null,"transcript": Json | null,"user_id": string,"vapi_call_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "companion_id": string,"companion_name": string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
+                    "companion_id": string,"companion_name": string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"key_points"?: (string)[] | null,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
                   }
                   Update: {
-                    "companion_id"?: string,"companion_name"?: string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
+                    "companion_id"?: string,"companion_name"?: string,"duration_seconds"?: number,"ended_at"?: string | null,"id"?: string,"key_points"?: (string)[] | null,"started_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"summary"?: string | null,"transcript"?: Json | null,"user_id"?: string,"vapi_call_id"?: string | null
                   }
                   Relationships: [
                     {

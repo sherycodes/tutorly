@@ -8,6 +8,10 @@ import {
 
 export const STALE_AFTER_MS = 60 * 60 * 1000;
 
+export const MIN_SUMMARY_SECONDS = 60;
+export const MIN_SUMMARY_USER_LINES = 3;
+export const SUMMARY_WAIT_MS = 2 * 60 * 1000;
+
 export const NAV_LINKS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/companions', label: 'Library', icon: Library },

@@ -1,9 +1,16 @@
 import { SessionStatusBadge } from '@/components/session/session-status-badge';
+import { SummaryListener } from '@/components/session/summary-listener';
 import { TranscriptLines } from '@/components/session/transcript-lines';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SUBJECT_OPTIONS } from '@/lib/constants';
-import { dateFormatter, formatDuration, getOptionLabel } from '@/lib/utils';
+import { TranscriptLine } from '@/lib/types';
+import {
+  dateFormatter,
+  formatDuration,
+  getOptionLabel,
+  isSummaryPending,
+} from '@/lib/utils';
 import { transcriptSchema } from '@/lib/validations';
 import { ArrowLeft, Mic } from 'lucide-react';
 import Link from 'next/link';
@@ -17,6 +24,15 @@ export async function SessionDetails({ id }: { id: string }) {
   if (!session) notFound();
 
   const lines = transcriptSchema.parse(session.transcript ?? []);
+  const summaryPending = isSummaryPending({
+    session: {
+      endedAt: session.ended_at,
+      durationSeconds: session.duration_seconds,
+      status: session.status,
+      summary: session.summary,
+      transcript: session.transcript as TranscriptLine[],
+    },
+  });
 
   return (
     <div className='space-y-6'>
@@ -65,11 +81,20 @@ export async function SessionDetails({ id }: { id: string }) {
         </div>
       </div>
 
-      {session.summary && (
-        <section className='space-y-2 rounded-xl border p-4'>
+      {session.summary ? (
+        <section className='space-y-3 rounded-xl border p-4'>
           <h2 className='font-heading font-semibold'>Summary</h2>
           <p className='text-sm text-muted-foreground'>{session.summary}</p>
+          {session.key_points && session.key_points.length > 0 && (
+            <ul className='list-disc space-y-1 pl-5 text-sm'>
+              {session.key_points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          )}
         </section>
+      ) : (
+        summaryPending && <SummaryListener sessionId={session.id} />
       )}
 
       <section className='space-y-3'>

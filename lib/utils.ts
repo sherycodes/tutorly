@@ -1,4 +1,10 @@
-import { STALE_AFTER_MS } from './constants';
+import {
+  MIN_SUMMARY_SECONDS,
+  MIN_SUMMARY_USER_LINES,
+  STALE_AFTER_MS,
+  SUMMARY_WAIT_MS,
+} from './constants';
+import { Session, TranscriptLine } from './types';
 
 export { cn } from 'cn';
 
@@ -62,4 +68,36 @@ export function isSessionStale(startedAt: string, now = Date.now()) {
 export function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+export function shouldSummarize({
+  durationSeconds,
+  transcript,
+}: {
+  durationSeconds: number;
+  transcript: TranscriptLine[];
+}) {
+  const userLinesCount = transcript.filter(
+    (line) => line.role === 'user',
+  ).length;
+
+  return (
+    durationSeconds >= MIN_SUMMARY_SECONDS &&
+    userLinesCount >= MIN_SUMMARY_USER_LINES
+  );
+}
+
+export function isSummaryPending({
+  session,
+  now = Date.now(),
+}: {
+  session: Session;
+  now?: number;
+}) {
+  const { durationSeconds, endedAt, status, summary, transcript } = session;
+  if (summary || status !== 'ended' || !endedAt) return false;
+
+  if (!shouldSummarize({ durationSeconds, transcript })) return false;
+
+  return now - new Date(endedAt).getTime() < SUMMARY_WAIT_MS;
 }
