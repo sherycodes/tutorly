@@ -1,20 +1,19 @@
 import { RECENT_SESSIONS_LIMIT } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
-import { getMonthStart } from '@/lib/utils';
 import { cache } from 'react';
 import z from 'zod';
 
-export const getUsedSecondsThisMonth = async (userId: string) => {
+export const getUsedSeconds = async (userId: string, since: string) => {
   const supabase = await createClient();
 
   const { data: sessions, error } = await supabase
     .from('sessions')
     .select('duration_seconds')
     .eq('user_id', userId)
-    .gte('started_at', getMonthStart());
+    .gte('started_at', since);
 
   if (error) {
-    console.error('getUsedSecondsThisMonth failed:', error.message);
+    console.error('getUsedSeconds failed:', error.message);
     return 0;
   }
 

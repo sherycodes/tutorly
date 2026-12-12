@@ -50,6 +50,9 @@ export async function POST(request: Request) {
       current_period_end: item.current_period_end
         ? new Date(item.current_period_end * 1000).toISOString()
         : null,
+      current_period_start: item.current_period_start
+        ? new Date(item.current_period_start * 1000).toISOString()
+        : null,
       cancel_at_period_end: subscription.cancel_at_period_end,
       updated_at: new Date().toISOString(),
     })

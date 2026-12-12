@@ -44,6 +44,12 @@ export function getMonthStart(now = new Date()) {
   ).toISOString();
 }
 
+export function getNextMonthStart(now = new Date()) {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+  ).toISOString();
+}
+
 export function formatDuration(totalSeconds: number) {
   const seconds = Math.max(0, Math.round(totalSeconds));
   const minutes = Math.floor(seconds / 60);

@@ -24,6 +24,7 @@ export function SessionRoom({
   topic,
   remainingMinutes,
   plan,
+  resetDate,
 }: SessionRoomProps) {
   const [status, setStatus] = useState<CallStatus>('idle');
   const [lines, setLines] = useState<TranscriptLine[]>([]);
@@ -129,7 +130,7 @@ export function SessionRoom({
           <Badge>{getOptionLabel(SUBJECT_OPTIONS, subject)}</Badge>
           <span className='text-sm text-muted-foreground'>
             {remainingMinutes}{' '}
-            {plan === 'free' ? 'free minutes' : 'Pro minutes'} left this month
+            {plan === 'free' ? 'free minutes' : 'Pro minutes'} left
           </span>
         </div>
         <h1 className='font-heading text-3xl font-semibold tracking-tight'>
@@ -170,7 +171,7 @@ export function SessionRoom({
                 <UpgradeLink>Upgrade to Pro to keep learning</UpgradeLink>
               </>
             ) : (
-              "You've used all your minutes this month. They reset on the 1st."
+              `You've used all your minutes for this billing period. They reset on ${resetDate}.`
             )}
           </p>
         )}

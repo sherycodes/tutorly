@@ -22,6 +22,12 @@ export type CallStatus = 'idle' | 'connecting' | 'active' | 'ended';
 
 export type Plan = 'free' | 'pro';
 
+export type UsagePeriod = {
+  plan: Plan;
+  start: string;
+  resetsAt: string;
+};
+
 export type TranscriptLine = {
   role: 'user' | 'assistant';
   text: string;
@@ -78,6 +84,7 @@ export interface SessionRoomProps {
   topic: string;
   remainingMinutes: number;
   plan: Plan;
+  resetDate: string;
 }
 
 export interface DocumentRow {
