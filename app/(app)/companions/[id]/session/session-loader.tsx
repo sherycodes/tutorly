@@ -1,5 +1,6 @@
 import { getUsedSecondsThisMonth } from '@/app/(app)/sessions/queries';
 import { SessionRoom } from '@/components/session/session-room';
+import { getPlan } from '@/lib/billing';
 import { PLAN_LIMITS } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
@@ -13,10 +14,13 @@ export async function SessionLoader({ id }: { id: string }) {
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const usedSeconds = await getUsedSecondsThisMonth(data?.claims.sub ?? '');
+  const [usedSeconds, plan] = await Promise.all([
+    getUsedSecondsThisMonth(data?.claims.sub ?? ''),
+    getPlan(),
+  ]);
   const remainingMinutes = Math.max(
     0,
-    Math.floor((PLAN_LIMITS.free.voiceMinutes * 60 - usedSeconds) / 60),
+    Math.floor((PLAN_LIMITS[plan].voiceMinutes * 60 - usedSeconds) / 60),
   );
 
   return (
@@ -26,6 +30,7 @@ export async function SessionLoader({ id }: { id: string }) {
       subject={companion.subject}
       topic={companion.topic}
       remainingMinutes={remainingMinutes}
+      plan={plan}
     />
   );
 }

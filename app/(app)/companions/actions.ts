@@ -1,5 +1,6 @@
 'use server';
 
+import { getPlan } from '@/lib/billing';
 import { PLAN_LIMITS } from '@/lib/constants';
 import { chunkText } from '@/lib/rag/chunk';
 import { embedDocuments } from '@/lib/rag/embed';
@@ -48,9 +49,13 @@ export const createCompanion = async (
     .select('*', { count: 'exact', head: true })
     .eq('user_id', user.id);
 
-  if ((count ?? 0) >= PLAN_LIMITS.free.companions) {
+  const plan = await getPlan();
+  const companionLimit = PLAN_LIMITS[plan].companions;
+
+  if ((count ?? 0) >= companionLimit) {
     return {
-      error: `The free plan allows ${PLAN_LIMITS.free.companions} companions. Upgrade to create more.`,
+      error: `The free plan allows ${companionLimit} companions.`,
+      upgrade: true,
     };
   }
 

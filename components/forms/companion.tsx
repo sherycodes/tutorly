@@ -15,6 +15,7 @@ import { type CompanionInput, companionSchema } from '@/lib/validations';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { UpgradeLink } from '../billing/upgrade-link';
 import { FormField } from '../shared/form-field';
 import { FormSelect } from '../shared/form-select';
 import { FormSwitch } from '../shared/form-switch';
@@ -29,6 +30,7 @@ export function CompanionForm({
 }: CompanionFormProps) {
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string>();
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const form = useForm<CompanionInput>({
     resolver: zodResolver(companionSchema),
     defaultValues: {
@@ -45,6 +47,7 @@ export function CompanionForm({
 
   function onSubmit(data: CompanionInput) {
     setServerError(undefined);
+    setShowUpgrade(false);
     startTransition(async () => {
       const result = await action(data);
       if (result?.fieldErrors) {
@@ -56,6 +59,7 @@ export function CompanionForm({
 
       if (result?.error) {
         setServerError(result.error);
+        setShowUpgrade(Boolean(result.upgrade));
         return;
       }
     });
@@ -115,7 +119,14 @@ export function CompanionForm({
         description='Other users can find and use it in the library. Its notes are used in their sessions too.'
       />
 
-      {serverError && <p className='text-sm text-destructive'>{serverError}</p>}
+      {serverError && (
+        <p role='alert' className='text-sm text-destructive'>
+          {serverError}{' '}
+          {showUpgrade && (
+            <UpgradeLink>Upgrade to Pro to create more</UpgradeLink>
+          )}
+        </p>
+      )}
 
       <Button type='submit' className='w-full' disabled={isPending}>
         {isPending ? submittingLabel : submitLabel}

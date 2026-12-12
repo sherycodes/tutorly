@@ -16,7 +16,7 @@ export default function SessionsPage() {
           Sessions
         </h1>
         <p className='text-muted-foreground'>
-          Your past lessons and how many free minutes you have left.
+          Your past lessons and how many minutes you have left.
         </p>
       </div>
 
