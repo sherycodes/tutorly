@@ -61,6 +61,10 @@ export const dateFormatter = new Intl.DateTimeFormat('en', {
   timeStyle: 'short',
 });
 
+export const dayFormatter = new Intl.DateTimeFormat('en', {
+  dateStyle: 'long',
+});
+
 export function isSessionStale(startedAt: string, now = Date.now()) {
   return now - new Date(startedAt).getTime() > STALE_AFTER_MS;
 }
