@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Enums, Tables } from './database.types';
 import { CompanionFilters, CompanionInput } from './validations';
 
@@ -9,6 +10,7 @@ export type ActionState =
       code?: string;
       message?: string;
       fieldErrors?: FieldErrors;
+      upgrade?: boolean;
     }
   | undefined;
 
@@ -17,6 +19,8 @@ export type CompanionScope = 'all' | 'mine' | 'bookmarked';
 export type Companion = Tables<'companions'>;
 
 export type CallStatus = 'idle' | 'connecting' | 'active' | 'ended';
+
+export type Plan = 'free' | 'pro';
 
 export type TranscriptLine = {
   role: 'user' | 'assistant';
@@ -73,6 +77,7 @@ export interface SessionRoomProps {
   subject: Tables<'companions'>['subject'];
   topic: string;
   remainingMinutes: number;
+  plan: Plan;
 }
 
 export interface DocumentRow {
@@ -124,4 +129,10 @@ export interface Session {
   status: Enums<'session_status'>;
   summary: string | null;
   transcript: TranscriptLine[];
+}
+
+export interface PlanCardProps {
+  plan: Plan;
+  isCurrent: boolean;
+  children?: ReactNode;
 }
