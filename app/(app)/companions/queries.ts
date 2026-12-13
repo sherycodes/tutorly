@@ -83,7 +83,9 @@ export const getDocuments = cache(async (companionId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('companion_documents')
-    .select('id, name, created_at, document_chunks(count)')
+    .select(
+      'id, name, created_at, storage_path, file_size, document_chunks(count)',
+    )
     .eq('companion_id', companionId)
     .order('created_at', { ascending: false });
 
