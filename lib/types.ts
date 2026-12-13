@@ -91,6 +91,8 @@ export interface DocumentRow {
   id: string;
   name: string;
   created_at: string;
+  storage_path: string | null;
+  file_size: number | null;
   sectionCount: number;
 }
 
@@ -142,4 +144,12 @@ export interface PlanCardProps {
   plan: Plan;
   isCurrent: boolean;
   children?: ReactNode;
+}
+
+export interface SavedDocumentProps {
+  companionId: string;
+  name: string;
+  text: string;
+  storagePath?: string;
+  fileSize?: number;
 }
