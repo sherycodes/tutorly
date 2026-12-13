@@ -77,7 +77,8 @@ export function isSessionStale(startedAt: string, now = Date.now()) {
 
 export function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
-  return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function shouldSummarize({
@@ -111,3 +112,6 @@ export function isSummaryPending({
 
   return now - new Date(endedAt).getTime() < SUMMARY_WAIT_MS;
 }
+
+export const isPdfFile = (file: File) => /\.pdf$/i.test(file.name);
+export const isTextFile = (file: File) => /\.(txt|md)$/i.test(file.name);

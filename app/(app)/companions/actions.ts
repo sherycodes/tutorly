@@ -1,9 +1,8 @@
 'use server';
 
 import { getPlan } from '@/lib/billing';
-import { PLAN_LIMITS } from '@/lib/constants';
-import { chunkText } from '@/lib/rag/chunk';
-import { embedDocuments } from '@/lib/rag/embed';
+import { DOCUMENTS_BUCKET, MAX_PDF_BYTES, PLAN_LIMITS } from '@/lib/constants';
+import { saveDocument } from '@/lib/rag/save-document';
 import { createClient } from '@/lib/supabase/server';
 import type { ActionState } from '@/lib/types';
 import {
@@ -14,7 +13,20 @@ import {
 } from '@/lib/validations';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { extractText, getDocumentProxy } from 'unpdf';
 import z from 'zod';
+
+const removeStoredFiles = async (
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  paths: string[],
+) => {
+  if (paths.length === 0) return;
+
+  const { error } = await supabase.storage.from(DOCUMENTS_BUCKET).remove(paths);
+  if (error) {
+    console.error('Removing stored files failed:', error.message, paths);
+  }
+};
 
 const toCompanionRow = (data: CompanionInput) => ({
   name: data.name,
@@ -177,6 +189,11 @@ export const deleteCompanion = async (
     return { error: 'Please sign in again.' };
   }
 
+  const folder = `${user.id}/${companionId}`;
+  const { data: storedFiles } = await supabase.storage
+    .from(DOCUMENTS_BUCKET)
+    .list(folder, { limit: 1000 });
+
   const { error, data: companion } = await supabase
     .from('companions')
     .delete()
@@ -193,6 +210,11 @@ export const deleteCompanion = async (
   if (!companion) {
     return { error: 'Companion not found.' };
   }
+
+  await removeStoredFiles(
+    supabase,
+    (storedFiles ?? []).map((storedFile) => `${folder}/${storedFile.name}`),
+  );
 
   revalidatePath('/companions');
   revalidatePath('/dashboard');
@@ -225,33 +247,84 @@ export const addDocument = async (
   if (!companion) {
     return { error: 'You can only add notes to your own companions.' };
   }
-
-  const chunks = await chunkText(parsed.data.text);
-
-  let embeddings: number[][];
-  try {
-    embeddings = await embedDocuments(chunks);
-  } catch (embedError) {
-    console.error('Embedding failed:', embedError);
-    return { error: 'Could not process your notes. Please try again.' };
-  }
-
-  const { error } = await supabase.rpc('add_companion_document', {
-    p_companion_id: companionId,
-    p_name: parsed.data.name,
-    p_chunks: chunks.map((content, index) => ({
-      content,
-      embedding: embeddings[index],
-    })),
+  const result = await saveDocument(supabase, {
+    companionId,
+    name: parsed.data.name,
+    text: parsed.data.text,
   });
-
-  if (error) {
-    console.error('add_companion_document failed:', error.message);
-    return { error: 'Could not save your notes. Please try again.' };
-  }
+  if ('error' in result) return result;
 
   revalidatePath(`/companions/${companionId}`);
-  return { success: true, chunkCount: chunks.length };
+  return { success: true, chunkCount: result.chunkCount };
+};
+
+export const processPDF = async (
+  companionId: string,
+  values: { name: string; path: string },
+) => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+
+  if (!userId) {
+    return { error: 'Please sign in again.' };
+  }
+
+  if (
+    !values.path.startsWith(`${userId}/${companionId}/`) ||
+    !values.path.endsWith('.pdf')
+  ) {
+    return { error: 'Invalid file' };
+  }
+
+  const bucket = supabase.storage.from(DOCUMENTS_BUCKET);
+  const fail = async (message: string) => {
+    await bucket.remove([values.path]);
+    return { error: message };
+  };
+
+  const { data: file, error: downloadError } = await bucket.download(
+    values.path,
+  );
+  if (downloadError) {
+    console.error('PDF download failed:', downloadError.message);
+    return fail('Could not read your PDF. Please try again.');
+  }
+
+  let text: string;
+
+  try {
+    const pdf = await getDocumentProxy(
+      new Uint8Array(await file.arrayBuffer()),
+    );
+    const result = await extractText(pdf, { mergePages: true });
+    text = result.text;
+  } catch (pdfError) {
+    console.error('PDF parse failed:', pdfError);
+    return fail('This file could not be opened as a PDF.');
+  }
+
+  const parsed = documentSchema.safeParse({ name: values.name, text });
+  if (!parsed.success) {
+    const tooShort = text.trim().length < 50;
+    return fail(
+      tooShort
+        ? 'This PDF has no readable text. Scanned pages are not supported.'
+        : parsed.error.issues[0].message,
+    );
+  }
+
+  const result = await saveDocument(supabase, {
+    companionId,
+    name: parsed.data.name,
+    text: parsed.data.text,
+    storagePath: values.path,
+    fileSize: file.size,
+  });
+  if ('error' in result) return fail(result.error);
+
+  revalidatePath(`/companions/${companionId}`);
+  return { success: true, chunkCount: result.chunkCount };
 };
 
 export const deleteDocument = async (
@@ -267,7 +340,7 @@ export const deleteDocument = async (
     .from('companion_documents')
     .delete()
     .eq('id', documentId)
-    .select('companion_id')
+    .select('companion_id, storage_path')
     .maybeSingle();
 
   if (error) {
@@ -279,6 +352,82 @@ export const deleteDocument = async (
     return { error: 'Document not found.' };
   }
 
+  if (document.storage_path) {
+    await removeStoredFiles(supabase, [document.storage_path]);
+  }
+
   revalidatePath(`/companions/${document.companion_id}`);
   return { message: 'Notes deleted.' };
+};
+
+export const requestUpload = async (
+  companionId: string,
+  file: { name: string; size: number },
+) => {
+  if (!/\.pdf$/i.test(file.name)) {
+    return { error: 'Only PDF files are supported.' };
+  }
+
+  if (file.size > MAX_PDF_BYTES) {
+    return { error: 'This PDF is too big. Keep it under 5 MB.' };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+
+  if (!userId) return { error: 'Please sign in again.' };
+
+  const { data: companion } = await supabase
+    .from('companions')
+    .select('id')
+    .eq('id', companionId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (!companion) {
+    return { error: 'You can only add notes to your own companions.' };
+  }
+
+  const filePath = `${userId}/${companionId}/${crypto.randomUUID()}.pdf`;
+
+  const { data: uploadData, error } = await supabase.storage
+    .from(DOCUMENTS_BUCKET)
+    .createSignedUploadUrl(filePath);
+
+  if (error) {
+    console.error('createSignedUploadUrl failed:', error.message);
+    return { error: 'Could not start the upload. Please try again.' };
+  }
+
+  return { path: uploadData.path, token: uploadData.token };
+};
+
+export const getDocumentUrl = async (documentId: string) => {
+  if (!z.uuid().safeParse(documentId).success) {
+    return { error: 'Document not found.' };
+  }
+
+  const supabase = await createClient();
+
+  const { data: document } = await supabase
+    .from('companion_documents')
+    .select('storage_path')
+    .eq('id', documentId)
+    .maybeSingle();
+
+  if (!document?.storage_path) {
+    return { error: 'This file is not available.' };
+  }
+
+  const { data, error } = await supabase.storage
+    .from(DOCUMENTS_BUCKET)
+    .createSignedUrl(document.storage_path, 60);
+
+  if (error) {
+    console.error('createSignedUrl failed:', error.message);
+    return { error: 'Could not open the PDF. Please try again.' };
+  }
+
+  return { url: data.signedUrl };
 };
