@@ -161,6 +161,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"subscriptions": {
+                  Row: {
+                    "cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"price_id": string | null,"status": Database["public"]['Enums']["subscription_status"] | null,"stripe_customer_id": string,"stripe_subscription_id": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"price_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"] | null,"stripe_customer_id": string,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"price_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"] | null,"stripe_customer_id"?: string,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -177,7 +197,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "companion_subject": "maths"|"science"|"language"|"history"|"coding"|"economics","companion_voice": "male"|"female","session_status": "in_progress"|"ended"|"failed","teaching_style": "formal"|"casual"
+            "companion_subject": "maths"|"science"|"language"|"history"|"coding"|"economics","companion_voice": "male"|"female","session_status": "in_progress"|"ended"|"failed","subscription_status": "incomplete"|"incomplete_expired"|"trialing"|"active"|"past_due"|"unpaid"|"canceled"|"paused","teaching_style": "formal"|"casual"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -297,7 +317,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "companion_subject": ["maths", "science", "language", "history", "coding", "economics"],"companion_voice": ["male", "female"],"session_status": ["in_progress", "ended", "failed"],"teaching_style": ["formal", "casual"]
+            "companion_subject": ["maths", "science", "language", "history", "coding", "economics"],"companion_voice": ["male", "female"],"session_status": ["in_progress", "ended", "failed"],"subscription_status": ["incomplete", "incomplete_expired", "trialing", "active", "past_due", "unpaid", "canceled", "paused"],"teaching_style": ["formal", "casual"]
           }
         }
 } as const

@@ -1,0 +1,1 @@
+alter table public.subscriptions add column current_period_start timestamptz;

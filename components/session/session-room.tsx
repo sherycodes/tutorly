@@ -12,6 +12,7 @@ import { cn, getOptionLabel } from '@/lib/utils';
 import { vapi } from '@/lib/vapi/client';
 import { Mic, MicOff, PhoneOff } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { UpgradeLink } from '../billing/upgrade-link';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { TranscriptLines } from './transcript-lines';
@@ -22,12 +23,15 @@ export function SessionRoom({
   subject,
   topic,
   remainingMinutes,
+  plan,
+  resetDate,
 }: SessionRoomProps) {
   const [status, setStatus] = useState<CallStatus>('idle');
   const [lines, setLines] = useState<TranscriptLine[]>([]);
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [error, setError] = useState<string>();
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const transcriptEndRef = useRef<HTMLDivElement>(null);
@@ -84,6 +88,7 @@ export function SessionRoom({
 
   const handleStart = async () => {
     setError(undefined);
+    setShowUpgrade(false);
     setLines([]);
     setStatus('connecting');
 
@@ -91,6 +96,7 @@ export function SessionRoom({
       const result = await startSession(companionId);
       if ('error' in result) {
         setError(result.error);
+        setShowUpgrade(Boolean(result.upgrade));
         setStatus('idle');
         return;
       }
@@ -123,7 +129,8 @@ export function SessionRoom({
         <div className='flex flex-wrap items-center gap-2'>
           <Badge>{getOptionLabel(SUBJECT_OPTIONS, subject)}</Badge>
           <span className='text-sm text-muted-foreground'>
-            {remainingMinutes} free minutes left this month
+            {remainingMinutes}{' '}
+            {plan === 'free' ? 'free minutes' : 'Pro minutes'} left
           </span>
         </div>
         <h1 className='font-heading text-3xl font-semibold tracking-tight'>
@@ -150,7 +157,22 @@ export function SessionRoom({
         </p>
         {error && (
           <p role='alert' className='text-sm text-destructive'>
-            {error}
+            {error}{' '}
+            {showUpgrade && (
+              <UpgradeLink>Upgrade to Pro to keep learning</UpgradeLink>
+            )}
+          </p>
+        )}
+        {!error && remainingMinutes < 1 && (
+          <p className='text-sm text-muted-foreground'>
+            {plan === 'free' ? (
+              <>
+                You&apos;ve used your free minutes this month.{' '}
+                <UpgradeLink>Upgrade to Pro to keep learning</UpgradeLink>
+              </>
+            ) : (
+              `You've used all your minutes for this billing period. They reset on ${resetDate}.`
+            )}
           </p>
         )}
         <div className='flex flex-wrap justify-center gap-2'>

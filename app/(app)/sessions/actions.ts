@@ -1,14 +1,16 @@
 'use server';
 
+import { getUsagePeriod } from '@/lib/billing';
 import { PLAN_LIMITS } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
+import { dayFormatter } from '@/lib/utils';
 import { buildAssistant } from '@/lib/vapi/assistant';
 import type { CreateAssistantDTO } from '@vapi-ai/web/dist/api';
 import { getCompanion } from '../companions/queries';
-import { getUsedSecondsThisMonth } from './queries';
+import { getUsedSeconds } from './queries';
 
 type StartSessionResult =
-  | { error: string }
+  | { error: string; upgrade?: boolean }
   | { sessionId: string; assistant: CreateAssistantDTO };
 
 export const startSession = async (
@@ -29,14 +31,20 @@ export const startSession = async (
     return { error: 'Please sign in again.' };
   }
 
-  const limitSeconds = PLAN_LIMITS.free.voiceMinutes * 60;
+  const { plan, start, resetsAt } = await getUsagePeriod();
+  const limitMinutes = PLAN_LIMITS[plan].voiceMinutes;
+  const limitSeconds = limitMinutes * 60;
 
   const remainingSeconds =
-    limitSeconds - (await getUsedSecondsThisMonth(user.id));
+    limitSeconds - (await getUsedSeconds(user.id, start));
 
   if (remainingSeconds < 60) {
     return {
-      error: `You've used your ${PLAN_LIMITS.free.voiceMinutes} free minutes this month. Upgrade to keep learning.`,
+      error:
+        plan === 'free'
+          ? `You've used your ${limitMinutes} free minutes this month.`
+          : `You've used all ${limitMinutes} minutes for this billing period. They reset on ${dayFormatter.format(new Date(resetsAt))}.`,
+      upgrade: plan === 'free',
     };
   }
   const { data: session, error } = await supabase

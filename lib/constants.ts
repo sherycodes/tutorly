@@ -1,6 +1,7 @@
 import {
   AudioLines,
   Bookmark,
+  CreditCard,
   LayoutDashboard,
   Library,
   Sparkles,
@@ -14,12 +15,15 @@ export const SUMMARY_WAIT_MS = 2 * 60 * 1000;
 
 export const RECENT_SESSIONS_LIMIT = 3;
 
+export const PRO_STATUSES = ['active', 'trialing', 'past_due'];
+
 export const NAV_LINKS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/companions', label: 'Library', icon: Library },
   { href: '/companions/mine', label: 'My companions', icon: Sparkles },
   { href: '/companions/bookmarked', label: 'Bookmarks', icon: Bookmark },
   { href: '/sessions', label: 'Sessions', icon: AudioLines },
+  { href: '/billing', label: 'Billing', icon: CreditCard },
 ];
 
 export const SUBJECTS = [
@@ -37,6 +41,19 @@ export const DURATIONS = [5, 10, 15, 20, 30, 45, 60] as const;
 export const PLAN_LIMITS = {
   free: { companions: 3, voiceMinutes: 15 },
   pro: { companions: Infinity, voiceMinutes: 300 },
+} as const;
+
+export const PLAN_DETAILS = {
+  free: {
+    name: 'Free',
+    price: 0,
+    description: 'Try Tutorly and learn a little every week.',
+  },
+  pro: {
+    name: 'Pro',
+    price: 10,
+    description: 'For students who study with Tutorly every day.',
+  },
 } as const;
 
 export const SUBJECT_OPTIONS = SUBJECTS.map((value) => ({

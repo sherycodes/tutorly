@@ -7,6 +7,7 @@ const PROTECTED_ROUTES = [
   '/sessions',
   '/settings',
   '/reset-password',
+  '/billing',
 ];
 const AUTH_ROUTES = ['/sign-in', '/sign-up', '/forgot-password'];
 
