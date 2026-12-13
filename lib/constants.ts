@@ -12,6 +12,10 @@ export const STALE_AFTER_MS = 60 * 60 * 1000;
 export const MIN_SUMMARY_SECONDS = 60;
 export const MIN_SUMMARY_USER_LINES = 3;
 export const SUMMARY_WAIT_MS = 2 * 60 * 1000;
+export const DOCUMENTS_BUCKET = 'companion-documents';
+export const MAX_PDF_BYTES = 5 * 1024 * 1024;
+export const MAX_TEXT_LENGTH = 50_000;
+export const MAX_FILE_BYTES = 200_000;
 
 export const RECENT_SESSIONS_LIMIT = 3;
 

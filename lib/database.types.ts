@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"companion_documents": {
                   Row: {
-                    "companion_id": string,"created_at": string,"id": string,"name": string,"user_id": string
+                    "companion_id": string,"created_at": string,"file_size": number | null,"id": string,"name": string,"storage_path": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "companion_id": string,"created_at"?: string,"id"?: string,"name": string,"user_id"?: string
+                    "companion_id": string,"created_at"?: string,"file_size"?: number | null,"id"?: string,"name": string,"storage_path"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "companion_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"user_id"?: string
+                    "companion_id"?: string,"created_at"?: string,"file_size"?: number | null,"id"?: string,"name"?: string,"storage_path"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -188,7 +188,7 @@ isOneToOne: true
           }
           Functions: {
             "add_companion_document":
-{ Args: { "p_chunks": Json,"p_companion_id": string,"p_name": string }; Returns: string
+{ Args: { "p_chunks": Json,"p_companion_id": string,"p_file_size"?: number,"p_name": string,"p_storage_path"?: string }; Returns: string
                            },
 "match_companion_chunks":
 { Args: { "match_count"?: number,"p_companion_id": string,"query_embedding": string }; Returns: {
