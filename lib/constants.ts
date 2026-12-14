@@ -2,9 +2,12 @@ import {
   AudioLines,
   Bookmark,
   CreditCard,
+  FileText,
   LayoutDashboard,
   Library,
+  Mic,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 
 export const STALE_AFTER_MS = 60 * 60 * 1000;
@@ -79,3 +82,48 @@ export const DURATION_OPTIONS = DURATIONS.map((value) => ({
   value,
   label: `${value} minutes`,
 }));
+
+export const HOME_STEPS = [
+  {
+    title: 'Create a companion',
+    description:
+      'Pick a subject and topic, then choose how your tutor sounds and teaches.',
+  },
+  {
+    title: 'Add your notes',
+    description:
+      'Paste lesson notes or upload a PDF. Your tutor teaches from them.',
+  },
+  {
+    title: 'Talk it through',
+    description:
+      'Start a voice session, ask anything, and get a summary when you finish.',
+  },
+];
+
+export const HOME_FEATURES = [
+  {
+    icon: Mic,
+    title: 'Real voice conversations',
+    description:
+      'Speak naturally and get answers back in real time, like a private lesson.',
+  },
+  {
+    icon: FileText,
+    title: 'Learns from your notes',
+    description:
+      'Upload PDFs or paste notes. The tutor searches them while you talk.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Summary after every session',
+    description:
+      'A short recap and the key points, ready a few seconds after you hang up.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'See your progress',
+    description:
+      'Every session and its transcript in one place, with your minutes left.',
+  },
+];

@@ -153,3 +153,9 @@ export interface SavedDocumentProps {
   storagePath?: string;
   fileSize?: number;
 }
+
+export interface UserMenuProps {
+  name: string;
+  email?: string;
+  avatarUrl?: string;
+}
