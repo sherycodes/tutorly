@@ -1,7 +1,7 @@
 'use client';
 
+import { useRefreshOnUpdate } from '@/hooks/use-refresh-on-update';
 import { SUMMARY_WAIT_MS } from '@/lib/constants';
-import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -24,28 +24,11 @@ export function SummaryListener({
     return () => clearTimeout(timer);
   }, [endedAt, router]);
 
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`channel-${sessionId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'sessions',
-          filter: `id=eq.${sessionId}`,
-        },
-        () => router.refresh(),
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') router.refresh();
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [sessionId, router]);
+  useRefreshOnUpdate({
+    channelName: `session-${sessionId}`,
+    table: 'sessions',
+    filter: `id=eq.${sessionId}`,
+  });
 
   return (
     <section className='space-y-2 rounded-xl border border-dashed p-4'>

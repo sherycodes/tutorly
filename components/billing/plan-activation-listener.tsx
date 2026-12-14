@@ -1,34 +1,13 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useRefreshOnUpdate } from '@/hooks/use-refresh-on-update';
 
 export function PlanActivationListener({ userId }: { userId: string }) {
-  const router = useRouter();
-
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`subscription-${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'subscriptions',
-          filter: `user_id=eq.${userId}`,
-        },
-        () => router.refresh(),
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') router.refresh();
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [userId, router]);
+  useRefreshOnUpdate({
+    channelName: `subscription-${userId}`,
+    table: 'subscriptions',
+    filter: `user_id=eq.${userId}`,
+  });
 
   return (
     <section className='space-y-2 rounded-xl border border-dashed p-6'>
