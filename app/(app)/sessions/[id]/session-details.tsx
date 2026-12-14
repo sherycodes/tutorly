@@ -110,7 +110,9 @@ export async function SessionDetails({ id }: { id: string }) {
           </div>
         ) : (
           <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
-            No transcript was saved for this session.
+            {sessionSaving
+              ? 'Saving your transcript…'
+              : 'No transcript was saved for this session.'}
           </p>
         )}
       </section>
