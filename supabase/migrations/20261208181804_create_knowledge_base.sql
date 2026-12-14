@@ -14,12 +14,12 @@ create table public.document_chunks (
     companion_id uuid not null references public.companions (id) on delete cascade,
     content text not null,
     chunk_index int not null check (chunk_index >= 0),
-    embedding vector(1536) not null,
+    embedding extensions.vector(1536) not null,
 
     unique (document_id, chunk_index)
 );
 
-create index on public.document_chunks using hnsw (embedding vector_cosine_ops);
+create index on public.document_chunks using hnsw (embedding extensions.vector_cosine_ops);
 
 alter table public.companion_documents enable row level security;
 alter table public.document_chunks enable row level security;
@@ -87,7 +87,7 @@ with check (
 
 create or replace function public.match_companion_chunks(
   p_companion_id uuid,
-  query_embedding vector(1536),
+  query_embedding extensions.vector(1536),
   match_count int default 5
 )
 returns table (
