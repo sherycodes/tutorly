@@ -49,11 +49,13 @@ export function AddDocumentDialog({ companionId }: { companionId: string }) {
   const handleOpenChange = (nextOpen: boolean) => {
     if (isPending) return;
     setOpen(nextOpen);
-    if (!nextOpen) {
-      form.reset();
-      setFile(undefined);
-      setServerError(undefined);
-    }
+  };
+
+  const resetAfterClose = (isOpen: boolean) => {
+    if (isOpen) return;
+    form.reset();
+    setFile(undefined);
+    setServerError(undefined);
   };
 
   const isPdf = file ? isPdfFile(file) : false;
@@ -96,8 +98,6 @@ export function AddDocumentDialog({ companionId }: { companionId: string }) {
   };
 
   const closeAfterSave = () => {
-    form.reset();
-    setFile(undefined);
     setOpen(false);
   };
 
@@ -158,7 +158,11 @@ export function AddDocumentDialog({ companionId }: { companionId: string }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={resetAfterClose}
+    >
       <DialogTrigger render={<Button size='sm' />}>
         <Plus />
         Add notes

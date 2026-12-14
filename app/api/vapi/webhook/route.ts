@@ -1,4 +1,4 @@
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 import { summarizeSession } from '@/lib/ai/summarize';
 import { createAdminClient } from '@/lib/supabase/admin';
