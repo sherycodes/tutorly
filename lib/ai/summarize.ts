@@ -5,7 +5,7 @@ import type { SummarizeSessionProps } from '../types';
 import { getOptionLabel } from '../utils';
 import { sessionSummarySchema, type SessionSummary } from '../validations';
 
-const SUMMARY_MODEL = 'gemini-2.5-flash';
+const SUMMARY_MODEL = 'gemini-3.1-flash-lite';
 
 const SUMMARY_INSTRUCTIONS = `You write short recaps of tutoring sessions for the student who took them.
 
@@ -64,7 +64,10 @@ export async function summarizeSession(
 
     const parsed = sessionSummarySchema.safeParse(JSON.parse(response.text));
     if (!parsed.success) {
-      console.error('Session summary had the wrong shape:', parsed.error.message);
+      console.error(
+        'Session summary had the wrong shape:',
+        parsed.error.message,
+      );
       return null;
     }
 

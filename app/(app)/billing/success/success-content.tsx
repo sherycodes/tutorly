@@ -4,6 +4,7 @@ import { stripe } from '@/lib/stripe';
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import type Stripe from 'stripe';
 
 export async function SuccessContent({
@@ -11,6 +12,7 @@ export async function SuccessContent({
 }: {
   searchParams: Promise<{ session_id?: string }>;
 }) {
+  await connection();
   const { session_id } = await searchParams;
   if (!session_id) redirect('/billing');
 

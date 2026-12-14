@@ -9,6 +9,7 @@ import {
   dateFormatter,
   formatDuration,
   getOptionLabel,
+  isSessionStale,
   isSummaryPending,
 } from '@/lib/utils';
 import { transcriptSchema } from '@/lib/validations';
@@ -33,6 +34,8 @@ export async function SessionDetails({ id }: { id: string }) {
       transcript: session.transcript as TranscriptLine[],
     },
   });
+  const sessionSaving =
+    session.status === 'in_progress' && !isSessionStale(session.started_at);
 
   return (
     <div className='space-y-6'>
@@ -94,7 +97,9 @@ export async function SessionDetails({ id }: { id: string }) {
           )}
         </section>
       ) : (
-        summaryPending && <SummaryListener sessionId={session.id} />
+        (summaryPending || sessionSaving) && (
+          <SummaryListener sessionId={session.id} endedAt={session.ended_at} />
+        )
       )}
 
       <section className='space-y-3'>
