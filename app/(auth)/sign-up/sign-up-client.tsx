@@ -2,9 +2,10 @@
 
 import { AuthHeader } from '@/components/auth/auth-header';
 import { CheckEmail } from '@/components/auth/check-email';
+import { AuthDivider, GoogleButton } from '@/components/auth/google-button';
 import { SignUpForm } from '@/components/forms/sign-up';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
 export function SignUpClient() {
   const [sentTo, setSentTo] = useState<string>();
@@ -26,7 +27,11 @@ export function SignUpClient() {
           description='Start learning by talking with your own AI tutor.'
         />
       </CardHeader>
-      <CardContent>
+      <CardContent className='space-y-4'>
+        <Suspense fallback={<div className='h-9' />}>
+          <GoogleButton />
+        </Suspense>
+        <AuthDivider />
         <SignUpForm onSuccess={setSentTo} />
       </CardContent>
     </Card>
