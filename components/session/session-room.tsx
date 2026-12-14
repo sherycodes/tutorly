@@ -11,6 +11,7 @@ import type {
 import { cn, getOptionLabel } from '@/lib/utils';
 import { vapi } from '@/lib/vapi/client';
 import { Mic, MicOff, PhoneOff } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { UpgradeLink } from '../billing/upgrade-link';
 import { Badge } from '../ui/badge';
@@ -33,6 +34,8 @@ export function SessionRoom({
   const [error, setError] = useState<string>();
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const sessionIdRef = useRef<string | null>(null);
 
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
@@ -42,6 +45,10 @@ export function SessionRoom({
       setStatus('ended');
       setIsMuted(false);
       setIsSpeaking(false);
+
+      const sessionId = sessionIdRef.current;
+      sessionIdRef.current = null;
+      if (sessionId) router.push(`/sessions/${sessionId}`);
     };
     const onSpeechStart = () => setIsSpeaking(true);
     const onSpeechEnd = () => setIsSpeaking(false);
@@ -60,6 +67,7 @@ export function SessionRoom({
 
     const onError = (vapiError: unknown) => {
       console.error('Vapi error', vapiError);
+      sessionIdRef.current = null;
       setError('The call dropped. Please try again.');
       setStatus('ended');
     };
@@ -80,7 +88,7 @@ export function SessionRoom({
       vapi.removeListener('error', onError);
       vapi.stop();
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -102,8 +110,10 @@ export function SessionRoom({
       }
 
       try {
+        sessionIdRef.current = result.sessionId;
         await vapi.start(result.assistant);
       } catch (startError) {
+        sessionIdRef.current = null;
         console.error('vapi.start failed', startError);
         setError(
           'Could not start the call. Check that your microphone is allowed.',
