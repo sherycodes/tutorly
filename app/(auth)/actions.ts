@@ -88,6 +88,26 @@ export const signIn = async (
   redirect(getSafeRedirect(next));
 };
 
+export const signInWithGoogle = async (
+  next?: string | null,
+): Promise<ActionState> => {
+  const origin = (await headers()).get('origin');
+  const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(getSafeRedirect(next))}`;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo },
+  });
+
+  if (error || !data.url) {
+    console.error('Google sign-in failed:', error?.message);
+    return { error: 'Could not start Google sign-in. Please try again.' };
+  }
+
+  redirect(data.url);
+};
+
 export const signOut = async () => {
   const supabase = await createClient();
   await supabase.auth.signOut();
