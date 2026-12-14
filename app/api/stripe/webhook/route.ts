@@ -53,7 +53,8 @@ export async function POST(request: Request) {
       current_period_start: item.current_period_start
         ? new Date(item.current_period_start * 1000).toISOString()
         : null,
-      cancel_at_period_end: subscription.cancel_at_period_end,
+      cancel_at_period_end:
+        subscription.cancel_at_period_end || subscription.cancel_at !== null,
       updated_at: new Date().toISOString(),
     })
     .eq('stripe_customer_id', customerId)
