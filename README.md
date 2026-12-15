@@ -99,11 +99,9 @@ Where the call happens. The transcript appears under the tutor while you talk.
 | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ![Sessions list](docs/screenshots/sessions.png) | ![Session details with summary and transcript](docs/screenshots/session-details.png) |
 
-### Billing and account
+### Billing
 
-| Billing                                                               | Account menu                                                           |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![Billing page with Free and Pro plans](docs/screenshots/billing.png) | ![Account menu on the landing page](docs/screenshots/account-menu.png) |
+![Billing page with Free and Pro plans](docs/screenshots/billing.png)
 
 ## Tech stack
 
